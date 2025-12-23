@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react';
- 
+import { useCart } from './context/CartContext';
+import type { Product } from './types/cart';
 
 const ShopifyVoiceAssistant = () => {
+  const { addToCart, isInCart } = useCart();
   const [recordingState, setRecordingState] = useState('idle');
   const [audioBlob, setAudioBlob] = useState<any>(null);
   const [liveTranscript, setLiveTranscript] = useState('');
@@ -711,6 +713,7 @@ const ShopifyVoiceAssistant = () => {
                       <th>Rating</th>
                       <th>Type</th>
                       <th>Sources</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -750,6 +753,25 @@ const ShopifyVoiceAssistant = () => {
                               </span>
                             ))}
                           </div>
+                        </td>
+                        <td>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const cartProduct: Product = {
+                                id: String(product.id),
+                                name: product.title,
+                                price: product.price,
+                                description: product.description,
+                                url: product.source.find((s: any) => s.type === 'web')?.url
+                              };
+                              addToCart(cartProduct);
+                            }}
+                            className="pixel-button pixel-button--primary"
+                            style={{ padding: '6px 12px', fontSize: 12, whiteSpace: 'nowrap' }}
+                          >
+                            {isInCart(String(product.id)) ? '✓' : '🛒 Add'}
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -841,12 +863,29 @@ const ShopifyVoiceAssistant = () => {
                 </div>
               </div>
 
-              <button
-                onClick={() => setSelectedProduct(null)}
-                className="pixel-button pixel-button--primary"
-                style={{ width: '100%', padding: '12px 16px', fontWeight: 700, marginTop: 24 }}
-              >
-                Close
+              <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+                <button
+                  onClick={() => {
+                    const product: Product = {
+                      id: String(selectedProduct.id),
+                      name: selectedProduct.title,
+                      price: selectedProduct.price,
+                      description: selectedProduct.description,
+                      url: selectedProduct.source.find((s: any) => s.type === 'web')?.url
+                    };
+                    addToCart(product);
+                  }}
+                  className="pixel-button pixel-button--primary"
+                  style={{ flex: 1, padding: '12px 16px', fontWeight: 700 }}
+                >
+                  {isInCart(String(selectedProduct.id)) ? '✓ Added to Cart' : '🛒 Add to Cart'}
+                </button>
+                <button
+                  onClick={() => setSelectedProduct(null)}
+                  className="pixel-button pixel-button--secondary"
+                  style={{ flex: 1, padding: '12px 16px', fontWeight: 700 }}
+                >
+                  Close
               </button>
             </div>
           </div>
